@@ -15,7 +15,7 @@ requires-python = ">=3.9"
 dependencies = []
 
 [project.urls]
-Homepage = "https://github.com/pypa/picodude"
+Homepage = "github.com/kinged0043/picodude"
 [project.scripts]
 picodude = "picodude.cli:main"
 
