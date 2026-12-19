@@ -24,5 +24,3 @@ picodude build         # cmake + ninja, links compile_commands.json for clangd
 picodude flash         # build, then picotool load -fx
 picodude clean         # remove build/
 ```
-
-Sources go in `src/*.c`. Re-run `picodude clean && picodude build` after adding new files (glob runs at configure time).
