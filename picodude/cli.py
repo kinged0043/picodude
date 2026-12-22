@@ -7,6 +7,9 @@ from importlib.resources import files
 from pathlib import Path
 
 
+BOOTSEL_MOUNT_ROOTS = (Path("/media"), Path("/run/media"))
+
+
 def run(cmd):
     print("+", " ".join(cmd))
     subprocess.run(cmd, check=True)
@@ -32,11 +35,29 @@ def new(a):
 
 
 def build(a):
+    missing = [tool for tool in ("cmake", "ninja") if shutil.which(tool) is None]
+    if missing:
+        sys.exit(f"{', '.join(missing)} not found; run 'picodude doctor' for requirements")
+
     run(["cmake", "-B", "build", "-G", "Ninja", "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON"])
     run(["ninja", "-C", "build"])
     link = Path("compile_commands.json")
+    if link.is_symlink() and not link.exists():
+        link.unlink()
     if not link.exists():
         link.symlink_to("build/compile_commands.json")
+
+
+def bootsel_drive():
+    for root in BOOTSEL_MOUNT_ROOTS:
+        candidates = [root / "RPI-RP2", *root.glob("*/RPI-RP2")]
+        for drive in candidates:
+            info = drive / "INFO_UF2.TXT"
+            if info.is_file() and "UF2 Bootloader" in info.read_text(
+                encoding="utf-8", errors="replace"
+            ):
+                return drive
+    return None
 
 
 def flash(a):
@@ -44,7 +65,15 @@ def flash(a):
     uf2 = next(Path("build").glob("*.uf2"), None)
     if not uf2:
         sys.exit("no .uf2 found in build/")
-    run(["picotool", "load", "-fx", str(uf2)])
+    try:
+        run(["picotool", "load", "-fx", str(uf2)])
+    except (subprocess.CalledProcessError, FileNotFoundError) as e:
+        drive = bootsel_drive()
+        if drive is None:
+            sys.exit(f"picotool failed ({e}) and no BOOTSEL drive was found")
+        destination = drive / uf2.name
+        shutil.copy2(uf2, destination)
+        print(f"Copied {uf2} to {destination}")
 
 
 def clean(a):
