@@ -19,6 +19,7 @@ picodude/cli.py            all commands (argparse), no third-party deps
 picodude/template/         files copied by `picodude new` (CMakeLists.txt, gitignore, src/main.c)
 tests/test_cli.py    pytest smoke tests
 pyproject.toml       hatchling build, entry point `picodude = picodude.cli:main`
+.github/workflows/test.yml  GitHub Actions pytest workflow
 TODO.md              roadmap and open tasks
 ```
 
@@ -30,6 +31,8 @@ TODO.md              roadmap and open tasks
 - The template ignore file is stored as `gitignore` (no dot) and renamed to `.gitignore` by `picodude new`. Keep it that way.
 - `pico_sdk_import.cmake` is copied from `$PICO_SDK_PATH/external/` at scaffold time, not bundled.
 - Errors: use `sys.exit("message")` for user errors, propagate subprocess exit codes.
+- `picodude build` should direct users to `picodude doctor` when cmake or ninja is missing, and repair a dangling `compile_commands.json` symlink.
+- `picodude flash` should try picotool first, then copy the UF2 only to a detected `RPI-RP2` BOOTSEL volume if picotool fails.
 - Never assume zsh. Shell snippets in docs use bash and `~/.bashrc`.
 - Keep the README usage section in sync with any command change.
 
@@ -42,10 +45,13 @@ pytest
 picodude doctor
 ```
 
+GitHub Actions runs pytest on pushes and pull requests using Python 3.9.
+
 Manual end-to-end check (needs the toolchain and a board): `picodude new t && cd t && picodude build && picodude flash`.
 
 ## Definition of done
 
 - `pytest` passes.
+- The GitHub Actions pytest workflow passes.
 - `picodude doctor`, `picodude new`, `picodude build` behave as documented in README.
 - No new dependencies without a note in this file.
