@@ -26,13 +26,15 @@ TODO.md              roadmap and open tasks
 ## Rules
 
 - Standard library only unless there is a strong reason. Python >= 3.9.
-- Keep commands thin wrappers over cmake, ninja and picotool. Print the command being run (see `run()`).
+- Keep build/flash commands thin wrappers over cmake, ninja and picotool. `setup` may orchestrate apt-get, git, and cmake with explicit confirmation.
 - Template CMakeLists.txt must stay drop-in: project name = folder name, sources globbed from `src/*.c`. Do not add per-project edits.
 - The template ignore file is stored as `gitignore` (no dot) and renamed to `.gitignore` by `picodude new`. Keep it that way.
 - `pico_sdk_import.cmake` is copied from `$PICO_SDK_PATH/external/` at scaffold time, not bundled.
 - Errors: use `sys.exit("message")` for user errors, propagate subprocess exit codes.
 - `picodude build` should direct users to `picodude doctor` when cmake or ninja is missing, and repair a dangling `compile_commands.json` symlink.
 - `picodude flash` should try picotool first, then copy the UF2 only to a detected `RPI-RP2` BOOTSEL volume if picotool fails.
+- `picodude doctor` is check-only and suggests `picodude setup` when requirements are missing.
+- `picodude setup` uses `apt-get` and is limited to Debian-based Linux. It prompts before installing packages, cloning the Pico SDK to `~/pico/pico-sdk`, or building picotool; SDK configuration is persisted in `~/.bashrc`.
 - Never assume zsh. Shell snippets in docs use bash and `~/.bashrc`.
 - Keep the README usage section in sync with any command change.
 
@@ -45,6 +47,7 @@ pytest
 picodude doctor
 ```
 
+Use `picodude setup` on Debian-based Linux to install missing toolchain components.
 GitHub Actions runs pytest on pushes and pull requests using Python 3.9.
 
 Manual end-to-end check (needs the toolchain and a board): `picodude new t && cd t && picodude build && picodude flash`.
@@ -53,5 +56,5 @@ Manual end-to-end check (needs the toolchain and a board): `picodude new t && cd
 
 - `pytest` passes.
 - The GitHub Actions pytest workflow passes.
-- `picodude doctor`, `picodude new`, `picodude build` behave as documented in README.
+- `picodude doctor`, `picodude setup`, `picodude new`, `picodude build`, and `picodude flash` behave as documented in README.
 - No new dependencies without a note in this file.
