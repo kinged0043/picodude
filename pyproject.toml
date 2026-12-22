@@ -21,3 +21,6 @@ picodude = "picodude.cli:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["picodude"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
