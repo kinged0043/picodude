@@ -5,9 +5,9 @@
 - [x] `picodude build`: handle an existing broken `compile_commands.json` symlink
 - [x] `picodude build`: friendly error if cmake/ninja missing (point to `picodude doctor`)
 - [x] `picodude flash`: fall back to copying the `.uf2` to the BOOTSEL drive if picotool fails
-- [ ] `picodude new`: refuse to run if PICO_SDK_PATH is unset before creating the folder (currently creates after copytree)
-- [ ] Add `--board` option (pico, pico_w, pico2) passed as `-DPICO_BOARD=...` to cmake
-- [ ] Auto re-run cmake when `src/` file list changes (glob only runs at configure time)
+- [x] `picodude new`: refuse to run if PICO_SDK_PATH is unset before creating the folder
+- [x] Add `--board` option (pico, pico_w, pico2) passed as `-DPICO_BOARD=...` to cmake
+- [x] Auto re-run cmake when `src/` file list changes (glob only runs at configure time)
 
 ## Features
 - [ ] `picodude monitor`: serial console (find `/dev/ttyACM*`, use picotool or minicom/screen)
