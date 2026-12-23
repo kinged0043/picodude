@@ -2,11 +2,21 @@
 
 Tiny CLI to scaffold, build and flash Raspberry Pi Pico (RP2040/RP2350) C SDK projects from the terminal.
 
-## Install
+## Install with pipx
 
 ```bash
-pipx install git+https://github.com/kinged0043/picodude
-# or, from a local clone (editable):
+pipx install picodude
+```
+
+## Build or install from source
+
+Use this if you want to work from a local checkout; `pipx` builds and installs
+the project in an isolated environment, and editable mode applies your changes
+immediately.
+
+```bash
+git clone https://github.com/kinged0043/picodude.git
+cd picodude
 pipx install -e .
 ```
 
@@ -26,6 +36,11 @@ picodude doctor        # check tools and env
 picodude new blink     # scaffold ./blink from the template
 cd blink
 picodude build         # cmake + ninja, links compile_commands.json for clangd
+picodude build --board pico_w  # select the target board (pico, pico_w, pico2)
 picodude flash         # build, flash with picotool or copy UF2 to BOOTSEL
+picodude flash --board pico2   # select the target board when flashing
 picodude clean         # remove build/
 ```
+
+`build` automatically reruns CMake when the `src/*.c` file list changes or when
+the requested board differs from the current configuration.

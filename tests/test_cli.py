@@ -2,6 +2,7 @@ import os
 import subprocess
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -64,6 +65,16 @@ def test_new_scaffolds(tmp_path):
         assert (tmp_path / "blink" / f).exists(), f
 
 
+def test_new_requires_sdk_before_creating_project(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("PICO_SDK_PATH", raising=False)
+
+    with pytest.raises(SystemExit, match="PICO_SDK_PATH is not set"):
+        cli.new(SimpleNamespace(name="blink"))
+
+    assert not (tmp_path / "blink").exists()
+
+
 def test_build_replaces_broken_compile_commands_symlink(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     build_dir = tmp_path / "build"
@@ -79,6 +90,46 @@ def test_build_replaces_broken_compile_commands_symlink(tmp_path, monkeypatch):
 
     assert link.is_symlink()
     assert link.resolve() == generated
+
+
+def test_build_passes_board_to_cmake(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "build").mkdir()
+    monkeypatch.setattr(cli.shutil, "which", lambda tool: f"/usr/bin/{tool}")
+    commands = []
+
+    def fake_run(command):
+        commands.append(command)
+        if command[0] == "cmake":
+            (tmp_path / "build" / "CMakeCache.txt").write_text(
+                "PICO_BOARD:STRING=pico_w\n"
+            )
+
+    monkeypatch.setattr(cli, "run", fake_run)
+
+    cli.build(SimpleNamespace(board="pico_w"))
+
+    assert "-DPICO_BOARD=pico_w" in commands[0]
+
+
+def test_build_reconfigures_when_source_file_list_changes(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    build_dir = tmp_path / "build"
+    build_dir.mkdir()
+    (build_dir / "CMakeCache.txt").write_text("PICO_BOARD:STRING=pico\n")
+    (build_dir / ".picodude-sources.json").write_text("[]")
+    src_dir = tmp_path / "src"
+    src_dir.mkdir()
+    (src_dir / "main.c").write_text("int main(void) { return 0; }\n")
+    monkeypatch.setattr(cli.shutil, "which", lambda tool: f"/usr/bin/{tool}")
+    commands = []
+    monkeypatch.setattr(cli, "run", commands.append)
+
+    cli.build(SimpleNamespace(board=None))
+
+    assert commands[0][0] == "cmake"
+    assert commands[1] == ["ninja", "-C", "build"]
+    assert (build_dir / ".picodude-sources.json").read_text() == '["src/main.c"]'
 
 
 def test_build_reports_missing_tools(tmp_path, monkeypatch):

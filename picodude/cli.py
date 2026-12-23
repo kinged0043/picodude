@@ -1,4 +1,5 @@
 import argparse
+import json
 import os
 import shlex
 import shutil
@@ -34,10 +35,13 @@ def new(a):
     dest = Path(a.name)
     if dest.exists():
         sys.exit(f"{dest} already exists")
+    pico_sdk_import = sdk() / "external" / "pico_sdk_import.cmake"
+    if not pico_sdk_import.is_file():
+        sys.exit(f"{pico_sdk_import} not found; check PICO_SDK_PATH")
     shutil.copytree(str(files("picodude") / "template"), dest)
     # packaged as "gitignore" so build tools don't treat it as a real ignore file
     (dest / "gitignore").rename(dest / ".gitignore")
-    shutil.copy(sdk() / "external" / "pico_sdk_import.cmake", dest)
+    shutil.copy(pico_sdk_import, dest)
     subprocess.run(["git", "init", "-q"], cwd=dest)
     print(f"Created {dest}. Next: cd {dest} && picodude build")
 
@@ -49,7 +53,42 @@ def build(a):
             f"{', '.join(missing)} not found; run 'picodude doctor' for requirements"
         )
 
-    run(["cmake", "-B", "build", "-G", "Ninja", "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON"])
+    board = getattr(a, "board", None)
+    sources = sorted(str(path) for path in Path("src").glob("*.c"))
+    build_dir = Path("build")
+    cache = build_dir / "CMakeCache.txt"
+    source_manifest = build_dir / ".picodude-sources.json"
+
+    needs_configure = not cache.is_file() or not source_manifest.is_file()
+    if not needs_configure:
+        needs_configure = json.loads(
+            source_manifest.read_text(encoding="utf-8")
+        ) != sources
+    if not needs_configure and board:
+        cache_board = next(
+            (
+                line.partition("=")[2]
+                for line in cache.read_text(encoding="utf-8").splitlines()
+                if line.startswith("PICO_BOARD:")
+            ),
+            None,
+        )
+        needs_configure = cache_board != board
+
+    if needs_configure:
+        cmake = [
+            "cmake",
+            "-B",
+            "build",
+            "-G",
+            "Ninja",
+            "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
+        ]
+        if board:
+            cmake.append(f"-DPICO_BOARD={board}")
+        run(cmake)
+        source_manifest.write_text(json.dumps(sources), encoding="utf-8")
+
     run(["ninja", "-C", "build"])
     link = Path("compile_commands.json")
     if link.is_symlink() and not link.exists():
@@ -262,7 +301,10 @@ def main():
         ("doctor", doctor),
         ("setup", setup),
     ]:
-        s.add_parser(name).set_defaults(f=f)
+        command = s.add_parser(name)
+        if name in {"build", "flash"}:
+            command.add_argument("--board", choices=("pico", "pico_w", "pico2"))
+        command.set_defaults(f=f)
     a = p.parse_args()
     try:
         a.f(a)
