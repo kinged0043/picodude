@@ -22,6 +22,7 @@ pycparser==3.12
 Pygments==2.21.1
 pyproject_hooks==1.3.3
 pytest==9.2.0
+pyserial==3.5
 readme_renderer==46.0
 requests==2.34.2
 requests-toolbelt==1.0.0
@@ -30,3 +31,4 @@ rich==15.0.0
 SecretStorage==3.5.0
 twine==7.0.0
 urllib3==2.8.1
+tomli==2.2.1 ; python_version < "3.11"

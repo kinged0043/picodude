@@ -15,9 +15,9 @@ A small Python CLI (`picodude`) installed with pipx. It scaffolds, builds and fl
 ## Layout
 
 ```
-picodude/cli.py            all commands (argparse), no third-party deps
+picodude/cli.py            all commands
 picodude/template/         files copied by `picodude new` (CMakeLists.txt, gitignore, src/main.c)
-tests/test_cli.py    pytest smoke tests
+tests/test_cli.py    pytest tests
 pyproject.toml       hatchling build, entry point `picodude = picodude.cli:main`
 .github/workflows/test.yml  GitHub Actions pytest workflow
 TODO.md              roadmap and open tasks
@@ -26,6 +26,9 @@ TODO.md              roadmap and open tasks
 ## Rules
 
 - Standard library only unless there is a strong reason. Python >= 3.9.
+- Runtime dependencies: `pyserial` powers `monitor`; `tomli` supports
+  `picodude.toml` on Python < 3.11. Both are declared in `pyproject.toml` and
+  pinned in `requirements.txt`.
 - Keep build/flash commands thin wrappers over cmake, ninja and picotool. `setup` may orchestrate apt-get, git, and cmake with explicit confirmation.
 - Template CMakeLists.txt must stay drop-in: project name = folder name, sources globbed from `src/*.c`. Do not add per-project edits.
 - The template ignore file is stored as `gitignore` (no dot) and renamed to `.gitignore` by `picodude new`. Keep it that way.

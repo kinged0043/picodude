@@ -10,20 +10,20 @@
 - [x] Auto re-run cmake when `src/` file list changes (glob only runs at configure time)
 
 ## Features
-- [ ] `picodude monitor`: serial console (find `/dev/ttyACM*`, use picotool or minicom/screen)
-- [ ] `picodude add <lib>`: append hardware_i2c, hardware_spi, pico_stdio_usb, etc. to `target_link_libraries`
-- [ ] `picodude info`: wrap `picotool info -a`
-- [ ] `picodude reboot [--bootsel]`: wrap `picotool reboot`
-- [ ] `picodude doctor`: also check udev rules for picotool and report versions
-- [ ] Optional `picodude.toml` per project for board, extra libs, stdio settings
-- [ ] Shell completions (bash)
+- [x] `picodude monitor`: serial console for `/dev/ttyACM*`
+- [x] `picodude add <lib>`: append libraries to `target_link_libraries`
+- [x] `picodude info`: wrap `picotool info -a`
+- [x] `picodude reboot [--bootsel]`: wrap `picotool reboot`
+- [x] `picodude doctor`: check udev rules for picotool and report versions
+- [x] Optional `picodude.toml` per project for board, extra libs, stdio settings
+- [x] Shell completions (bash)
 
 ## Packaging
-- [ ] Add LICENSE
-- [ ] Push to GitHub (kinged0043/picodude), tag v0.1.0
-- [ ] Confirm `pipx install git+https://github.com/kinged0043/picodude` works from a clean machine
-- [ ] GitHub Actions: run pytest on push
+- [x] Add LICENSE
+- [x] Push to GitHub (kinged0043/picodude), tag v0.1.0
+- [x] Confirm `pipx install git+https://github.com/kinged0043/picodude` works from a clean machine
+- [x] GitHub Actions: run pytest on push
 
 ## Tests
-- [ ] Mock subprocess to test `build` and `flash` command sequences
-- [ ] Test `new` fails cleanly when PICO_SDK_PATH is unset
+- [x] Mock subprocess to test `build` and `flash` command sequences
+- [x] Test `new` fails cleanly when PICO_SDK_PATH is unset
